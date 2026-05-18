@@ -1,0 +1,1611 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тимур Юмагулов — Монтажёр</title>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;700;900&family=Onest:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080808;
+    --surface: #111111;
+    --surface2: #181818;
+    --border: rgba(255,255,255,0.07);
+    --text: #f0f0f0;
+    --muted: #666;
+    --accent: #e8e0d0;
+    --accent2: #c8bfb0;
+    --white: #ffffff;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  }
+
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Onest', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--white);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.15s ease, opacity 0.2s;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-follower {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.35s cubic-bezier(.25,.46,.45,.94), opacity 0.3s;
+    transform: translate(-50%, -50%);
+  }
+  body:hover .cursor { opacity: 1; }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: var(--grain);
+    background-repeat: repeat;
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.5;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 500;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 28px 56px;
+    background: linear-gradient(to bottom, rgba(8,8,8,0.95) 0%, transparent 100%);
+  }
+  .nav-logo {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--white);
+  }
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-cta {
+    background: var(--white);
+    color: var(--bg) !important;
+    padding: 10px 24px;
+    border-radius: 2px;
+    font-weight: 500 !important;
+    transition: background 0.3s, color 0.3s !important;
+  }
+  .nav-cta:hover { background: var(--accent) !important; color: var(--bg) !important; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 56px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 70% 40%, rgba(232,224,208,0.06) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 60% at 20% 70%, rgba(255,255,255,0.03) 0%, transparent 60%);
+  }
+
+  .hero-tag {
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 0.8s ease forwards 0.2s;
+  }
+
+  .hero-title {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 900;
+    font-size: clamp(52px, 8vw, 120px);
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.9s ease forwards 0.4s;
+  }
+
+  .hero-title em {
+    font-style: normal;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255,255,255,0.4);
+  }
+
+  .hero-sub-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 40px;
+    opacity: 0;
+    animation: fadeUp 0.9s ease forwards 0.6s;
+  }
+
+  .hero-desc {
+    max-width: 420px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: rgba(240,240,240,0.6);
+  }
+
+  .hero-stats {
+    display: flex;
+    gap: 56px;
+  }
+
+  .stat-item {
+    text-align: right;
+  }
+
+  .stat-num {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 700;
+    font-size: 36px;
+    color: var(--white);
+    line-height: 1;
+    display: block;
+  }
+
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 6px;
+    display: block;
+  }
+
+  .scroll-hint {
+    position: absolute;
+    bottom: 40px;
+    right: 56px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--muted);
+    opacity: 0;
+    animation: fadeUp 1s ease forwards 1s;
+  }
+
+  .scroll-line {
+    width: 40px;
+    height: 1px;
+    background: var(--muted);
+    transform-origin: left;
+    animation: scrollLine 2s ease-in-out infinite;
+  }
+
+  @keyframes scrollLine {
+    0%, 100% { transform: scaleX(1); opacity: 1; }
+    50% { transform: scaleX(0.3); opacity: 0.3; }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* TOOLS SECTION */
+  .tools-section {
+    padding: 120px 56px;
+    border-top: 1px solid var(--border);
+  }
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 60px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    max-width: 80px;
+  }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+
+  .tool-card {
+    background: var(--bg);
+    padding: 40px 36px;
+    transition: background 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tool-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 100%);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .tool-card:hover { background: var(--surface); }
+  .tool-card:hover::before { opacity: 1; }
+
+  .tool-icon {
+    font-size: 28px;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .tool-name {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    color: var(--white);
+    margin-bottom: 10px;
+  }
+
+  .tool-use {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* VALUE SECTION */
+  .value-section {
+    padding: 120px 56px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    border-top: 1px solid var(--border);
+  }
+
+  .value-heading {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 900;
+    font-size: clamp(36px, 4vw, 64px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .value-heading span {
+    display: block;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255,255,255,0.25);
+  }
+
+  .value-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .value-item {
+    padding: 28px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+  }
+
+  .value-num {
+    font-family: 'Unbounded', sans-serif;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    min-width: 28px;
+    margin-top: 3px;
+  }
+
+  .value-text strong {
+    display: block;
+    font-family: 'Onest', sans-serif;
+    font-weight: 500;
+    font-size: 17px;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+
+  .value-text p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* WORK / VIDEO SECTION */
+  .work-section {
+    padding: 120px 56px;
+    border-top: 1px solid var(--border);
+  }
+
+  .work-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 60px;
+  }
+
+  .work-title {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 900;
+    font-size: clamp(32px, 4vw, 56px);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .carousel-controls {
+    display: flex;
+    gap: 12px;
+  }
+
+  .carousel-btn {
+    width: 52px; height: 52px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--white);
+    cursor: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    transition: all 0.3s;
+    border-radius: 2px;
+  }
+
+  .carousel-btn:hover {
+    background: var(--white);
+    color: var(--bg);
+    border-color: var(--white);
+  }
+
+  .carousel-wrapper {
+    overflow: hidden;
+    position: relative;
+  }
+
+  .carousel-track {
+    display: flex;
+    gap: 20px;
+    transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .video-card {
+    flex: 0 0 calc(33.333% - 14px);
+    position: relative;
+    aspect-ratio: 9/16;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    cursor: none;
+  }
+
+  .video-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+  }
+
+  .video-card:hover .video-thumb {
+    transform: scale(1.04);
+  }
+
+  .video-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(8,8,8,0.9) 0%, transparent 50%);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 28px 24px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .video-card:hover .video-overlay { opacity: 1; }
+
+  /* Play button placeholder */
+  .video-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    background: var(--surface);
+    position: relative;
+  }
+
+  .play-icon {
+    width: 60px; height: 60px;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    color: var(--white);
+    transition: all 0.3s;
+  }
+
+  .video-card:hover .play-icon {
+    background: var(--white);
+    color: var(--bg);
+    border-color: var(--white);
+  }
+
+  .video-views {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    color: var(--white);
+    line-height: 1;
+  }
+
+  .video-views-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .video-title-overlay {
+    font-size: 14px;
+    color: var(--white);
+    line-height: 1.4;
+    margin-top: 8px;
+  }
+
+  /* Gradient bars on video placeholders */
+  .vp-1 { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); }
+  .vp-2 { background: linear-gradient(135deg, #1a0a0a 0%, #2d1515 50%, #1a0a0a 100%); }
+  .vp-3 { background: linear-gradient(135deg, #0a1a0a 0%, #0f2d0f 50%, #0a1a0a 100%); }
+  .vp-4 { background: linear-gradient(135deg, #1a1500 0%, #2d2500 50%, #1a1500 100%); }
+  .vp-5 { background: linear-gradient(135deg, #1a001a 0%, #2d002d 50%, #1a001a 100%); }
+
+  .noise-overlay {
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.15'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    opacity: 0.4;
+  }
+
+  .vp-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 24px;
+    text-align: center;
+  }
+
+  /* TESTIMONIALS */
+  .reviews-section {
+    padding: 120px 56px;
+    border-top: 1px solid var(--border);
+  }
+
+  .reviews-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 60px;
+  }
+
+  .reviews-title {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 900;
+    font-size: clamp(32px, 4vw, 56px);
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .reviews-track-wrap {
+    overflow: hidden;
+  }
+
+  .reviews-track {
+    display: flex;
+    gap: 20px;
+    transition: transform 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .review-card {
+    flex: 0 0 calc(50% - 10px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 44px 40px;
+    position: relative;
+    transition: border-color 0.3s;
+  }
+
+  .review-card:hover {
+    border-color: rgba(255,255,255,0.15);
+  }
+
+  .review-quote {
+    font-size: 48px;
+    line-height: 1;
+    color: rgba(255,255,255,0.08);
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 900;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .review-text {
+    font-size: 16px;
+    line-height: 1.75;
+    color: rgba(240,240,240,0.75);
+    margin-bottom: 36px;
+  }
+
+  .review-result {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 700;
+    font-size: 28px;
+    color: var(--white);
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  .review-result-label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: block;
+    margin-bottom: 28px;
+  }
+
+  .review-author {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-top: 1px solid var(--border);
+    padding-top: 24px;
+  }
+
+  .author-avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: var(--surface2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Unbounded', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--white);
+    flex-shrink: 0;
+  }
+
+  .author-name {
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--white);
+    display: block;
+  }
+
+  .author-platform {
+    font-size: 12px;
+    color: var(--muted);
+    display: block;
+    margin-top: 2px;
+  }
+
+  /* PROCESS SECTION */
+  .process-section {
+    padding: 120px 56px;
+    border-top: 1px solid var(--border);
+  }
+
+  .process-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-top: 60px;
+  }
+
+  .process-step {
+    background: var(--bg);
+    padding: 48px 40px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+
+  .process-step:hover { background: var(--surface); }
+
+  .step-num {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 900;
+    font-size: 80px;
+    color: rgba(255,255,255,0.04);
+    line-height: 1;
+    position: absolute;
+    top: 20px; right: 24px;
+  }
+
+  .step-icon {
+    font-size: 24px;
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  .step-title {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 700;
+    font-size: 17px;
+    color: var(--white);
+    margin-bottom: 12px;
+  }
+
+  .step-desc {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* CTA / FORM SECTION */
+  .contact-section {
+    padding: 120px 56px;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    align-items: start;
+  }
+
+  .contact-left h2 {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 900;
+    font-size: clamp(36px, 4vw, 60px);
+    letter-spacing: -0.02em;
+    line-height: 1;
+    margin-bottom: 28px;
+  }
+
+  .contact-left h2 span {
+    display: block;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255,255,255,0.25);
+  }
+
+  .contact-left p {
+    font-size: 15px;
+    color: rgba(240,240,240,0.5);
+    line-height: 1.75;
+    margin-bottom: 48px;
+    max-width: 360px;
+  }
+
+  .contact-detail {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .contact-detail strong {
+    color: var(--white);
+    font-weight: 400;
+  }
+
+  .contact-detail-dot {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--muted);
+    flex-shrink: 0;
+  }
+
+  /* Form */
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .form-group:first-child {
+    border-top: 1px solid var(--border);
+  }
+
+  .form-label {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 20px 0 8px;
+    display: block;
+  }
+
+  .form-input, .form-select, .form-textarea {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--white);
+    font-family: 'Onest', sans-serif;
+    font-size: 16px;
+    font-weight: 300;
+    padding: 0 0 20px;
+    width: 100%;
+    resize: none;
+    cursor: none;
+  }
+
+  .form-select option {
+    background: var(--surface);
+    color: var(--white);
+  }
+
+  .form-input::placeholder, .form-textarea::placeholder {
+    color: rgba(255,255,255,0.2);
+  }
+
+  .form-textarea {
+    min-height: 100px;
+  }
+
+  .submit-btn {
+    margin-top: 40px;
+    background: var(--white);
+    color: var(--bg);
+    border: none;
+    padding: 20px 48px;
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    cursor: none;
+    transition: all 0.3s;
+    align-self: flex-start;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .submit-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform: translateX(-100%);
+    transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  .submit-btn:hover::before { transform: translateX(0); }
+
+  .submit-btn span { position: relative; z-index: 1; }
+
+  .success-msg {
+    display: none;
+    padding: 20px;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: var(--surface);
+    font-size: 14px;
+    color: var(--accent);
+    margin-top: 20px;
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 48px 56px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-logo {
+    font-family: 'Unbounded', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--white);
+    letter-spacing: 0.05em;
+  }
+
+  .footer-text {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 28px;
+  }
+
+  .footer-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+
+  .footer-links a:hover { color: var(--white); }
+
+  /* Animated border on hero bottom */
+  .hero-line {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(255,255,255,0.15), transparent);
+  }
+
+  /* Section transition animation */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ── TABLET ── */
+  @media (max-width: 1024px) {
+    nav { padding: 24px 32px; }
+    .hero { padding: 0 32px 72px; }
+    .tools-section, .work-section, .reviews-section,
+    .process-section, .contact-section { padding: 96px 32px; }
+    footer { padding: 40px 32px; }
+    .tools-grid { grid-template-columns: 1fr 1fr; }
+    .value-section { padding: 96px 32px; gap: 56px; }
+    .contact-section { gap: 60px; }
+  }
+
+  /* ── MOBILE ── */
+  @media (max-width: 700px) {
+    /* Disable custom cursor on touch devices */
+    .cursor, .cursor-follower { display: none; }
+    body { cursor: auto; }
+    button, a, input, select, textarea { cursor: pointer; }
+    .carousel-btn { cursor: pointer; }
+
+    /* Nav */
+    nav {
+      padding: 20px 20px;
+      background: rgba(8,8,8,0.97);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .nav-logo { font-size: 12px; }
+    .nav-links { display: none; }
+    .nav-mobile-cta {
+      display: flex !important;
+      background: var(--white);
+      color: var(--bg);
+      font-family: 'Unbounded', sans-serif;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 10px 18px;
+      border-radius: 2px;
+      white-space: nowrap;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 100px 20px 56px;
+      min-height: 100svh;
+      justify-content: flex-end;
+    }
+    .hero-tag {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      margin-bottom: 20px;
+    }
+    .hero-title {
+      font-size: clamp(42px, 13vw, 72px);
+      line-height: 0.88;
+      margin-bottom: 32px;
+      letter-spacing: -0.04em;
+    }
+    .hero-sub-row {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 28px;
+    }
+    .hero-desc {
+      font-size: 14px;
+      line-height: 1.65;
+      max-width: 100%;
+    }
+    .hero-stats {
+      gap: 28px;
+      flex-wrap: wrap;
+    }
+    .stat-item { text-align: left; }
+    .stat-num { font-size: 28px; }
+    .stat-label { font-size: 10px; }
+    .scroll-hint { display: none; }
+
+    /* Sections base */
+    .tools-section, .work-section, .reviews-section,
+    .process-section { padding: 64px 20px; }
+    .contact-section { padding: 64px 20px; }
+    footer { padding: 32px 20px; }
+
+    /* Section label */
+    .section-label { margin-bottom: 40px; }
+
+    /* Tools */
+    .tools-grid {
+      grid-template-columns: 1fr;
+      gap: 1px;
+    }
+    .tool-card { padding: 28px 24px; }
+    .tool-icon { font-size: 22px; margin-bottom: 14px; }
+    .tool-name { font-size: 16px; }
+
+    /* Value */
+    .value-section {
+      grid-template-columns: 1fr;
+      gap: 40px;
+      padding: 64px 20px;
+    }
+    .value-heading { font-size: clamp(32px, 10vw, 52px); }
+    .value-item { padding: 22px 0; gap: 16px; }
+    .value-text strong { font-size: 15px; }
+
+    /* Work */
+    .work-header { margin-bottom: 32px; align-items: center; }
+    .work-title { font-size: clamp(28px, 9vw, 44px); }
+    .carousel-btn { width: 44px; height: 44px; font-size: 16px; }
+
+    .video-card {
+      flex: 0 0 calc(72vw);
+      aspect-ratio: 9/16;
+    }
+    .carousel-track { gap: 14px; }
+    .video-views { font-size: 22px; }
+    .video-title-overlay { font-size: 12px; }
+
+    /* Reviews */
+    .reviews-header { margin-bottom: 32px; align-items: center; }
+    .reviews-title { font-size: clamp(28px, 9vw, 44px); }
+    .review-card {
+      flex: 0 0 calc(88vw);
+      padding: 28px 24px;
+    }
+    .reviews-track { gap: 14px; }
+    .review-text { font-size: 14px; margin-bottom: 24px; }
+    .review-result { font-size: 24px; }
+    .review-quote { font-size: 36px; margin-bottom: 14px; }
+
+    /* Process */
+    .process-grid {
+      grid-template-columns: 1fr;
+      margin-top: 40px;
+    }
+    .process-step { padding: 32px 28px; }
+    .step-num { font-size: 60px; }
+    .step-title { font-size: 15px; }
+
+    /* Contact */
+    .contact-section {
+      grid-template-columns: 1fr;
+      gap: 40px;
+    }
+    .contact-left h2 { font-size: clamp(32px, 10vw, 52px); margin-bottom: 18px; }
+    .contact-left p { font-size: 14px; margin-bottom: 28px; }
+    .contact-detail { font-size: 13px; }
+
+    .form-label { font-size: 9px; padding: 16px 0 6px; }
+    .form-input, .form-select, .form-textarea {
+      font-size: 15px;
+      padding-bottom: 16px;
+    }
+    .form-textarea { min-height: 80px; }
+    .submit-btn {
+      width: 100%;
+      text-align: center;
+      padding: 18px 32px;
+      font-size: 12px;
+    }
+
+    /* Footer */
+    footer {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+    }
+    .footer-logo { font-size: 12px; }
+    .footer-text { font-size: 11px; order: 3; }
+    .footer-links { gap: 20px; }
+    .footer-links a { font-size: 11px; }
+  }
+
+  /* Very small phones */
+  @media (max-width: 380px) {
+    .hero-title { font-size: 38px; }
+    .video-card { flex: 0 0 82vw; }
+    .review-card { flex: 0 0 92vw; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-follower" id="follower"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">Тимур Юмагулов</div>
+  <ul class="nav-links">
+    <li><a href="#work">Работы</a></li>
+    <li><a href="#about">Ценности</a></li>
+    <li><a href="#reviews">Отзывы</a></li>
+    <li><a href="#contact" class="nav-cta">Оставить заявку</a></li>
+  </ul>
+  <a href="#contact" class="nav-mobile-cta" style="display:none">Заявка</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-tag">Монтажёр шортсов и рилс · Москва</div>
+  <h1 class="hero-title">
+    Монтаж,<br>
+    который<br>
+    <em>взрывает</em><br>
+    просмотры
+  </h1>
+  <div class="hero-sub-row">
+    <p class="hero-desc">
+      Превращаю сырой материал в контент, от которого нельзя оторваться. Шортсы, рилсы, клипы — с нуля до сотни тысяч просмотров.
+    </p>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <span class="stat-num">100К+</span>
+        <span class="stat-label">просмотров на видео</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-num">50+</span>
+        <span class="stat-label">проектов</span>
+      </div>
+    </div>
+  </div>
+  <div class="hero-line"></div>
+  <div class="scroll-hint">
+    <span class="scroll-line"></span>
+    Листать вниз
+  </div>
+</section>
+
+<!-- TOOLS -->
+<section class="tools-section fade-in">
+  <div class="section-label">Инструменты</div>
+  <div class="tools-grid">
+    <div class="tool-card">
+      <span class="tool-icon">✦</span>
+      <div class="tool-name">Premiere Pro</div>
+      <div class="tool-use">Основной монтаж, темп, ритм. Точная работа с таймингом и музыкой.</div>
+    </div>
+    <div class="tool-card">
+      <span class="tool-icon">◈</span>
+      <div class="tool-name">After Effects</div>
+      <div class="tool-use">Эффекты, переходы, визуальные акценты. Всё что цепляет глаз.</div>
+    </div>
+    <div class="tool-card">
+      <span class="tool-icon">◉</span>
+      <div class="tool-name">DaVinci Resolve</div>
+      <div class="tool-use">Цветокоррекция и грейдинг. Фирменный стиль изображения.</div>
+    </div>
+    <div class="tool-card">
+      <span class="tool-icon">⬡</span>
+      <div class="tool-name">Topaz Video AI</div>
+      <div class="tool-use">Улучшение качества, апскейл, шумоподавление. Картинка 4К даже из сырья.</div>
+    </div>
+  </div>
+</section>
+
+<!-- VALUE -->
+<section class="value-section fade-in" id="about">
+  <div>
+    <div class="section-label">Почему я</div>
+    <h2 class="value-heading">
+      Не просто<br>
+      монтаж.<br>
+      <span>Результат.</span>
+    </h2>
+  </div>
+  <ul class="value-list">
+    <li class="value-item">
+      <span class="value-num">01</span>
+      <div class="value-text">
+        <strong>Удерживаю зрителя до конца</strong>
+        <p>Каждый кадр, каждая склейка — решение. Монтирую так, чтобы зритель не мог выключить.</p>
+      </div>
+    </li>
+    <li class="value-item">
+      <span class="value-num">02</span>
+      <div class="value-text">
+        <strong>Понимаю алгоритмы платформ</strong>
+        <p>Знаю, что хочет TikTok, Reels и YouTube Shorts. Делаю так, чтобы видео видели.</p>
+      </div>
+    </li>
+    <li class="value-item">
+      <span class="value-num">03</span>
+      <div class="value-text">
+        <strong>Индивидуальный подход</strong>
+        <p>Нет шаблонов. Цена и сроки — под каждый проект отдельно. Обсуждаем детали.</p>
+      </div>
+    </li>
+    <li class="value-item">
+      <span class="value-num">04</span>
+      <div class="value-text">
+        <strong>Из сырого материала — конфетку</strong>
+        <p>Присылайте что есть. Верну продукт, который не стыдно публиковать.</p>
+      </div>
+    </li>
+  </ul>
+</section>
+
+<!-- WORK / VIDEOS -->
+<section class="work-section fade-in" id="work">
+  <div class="work-header">
+    <h2 class="work-title">Работы</h2>
+    <div class="carousel-controls">
+      <button class="carousel-btn" id="vPrev">←</button>
+      <button class="carousel-btn" id="vNext">→</button>
+    </div>
+  </div>
+  <div class="carousel-wrapper">
+    <div class="carousel-track" id="videoTrack">
+
+      <div class="video-card">
+        <div class="video-placeholder vp-1">
+          <div class="noise-overlay"></div>
+          <div class="vp-content">
+            <div class="play-icon">▷</div>
+            <div style="margin-top:20px">
+              <div class="video-views">1.2М</div>
+              <div class="video-views-label">просмотров</div>
+              <div class="video-title-overlay" style="margin-top:12px">Гайд на эффекты<br>для стилизации</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="video-card">
+        <div class="video-placeholder vp-2">
+          <div class="noise-overlay"></div>
+          <div class="vp-content">
+            <div class="play-icon">▷</div>
+            <div style="margin-top:20px">
+              <div class="video-views">890К</div>
+              <div class="video-views-label">просмотров</div>
+              <div class="video-title-overlay" style="margin-top:12px">Vanuni — Как Читеры<br>ЗАХВАТИЛИ Фортнайт</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="video-card">
+        <div class="video-placeholder vp-3">
+          <div class="noise-overlay"></div>
+          <div class="vp-content">
+            <div class="play-icon">▷</div>
+            <div style="margin-top:20px">
+              <div class="video-views">540К</div>
+              <div class="video-views-label">просмотров</div>
+              <div class="video-title-overlay" style="margin-top:12px">Как Самый Невезучий<br>Перевернул Фортнайт</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="video-card">
+        <div class="video-placeholder vp-4">
+          <div class="noise-overlay"></div>
+          <div class="vp-content">
+            <div class="play-icon">▷</div>
+            <div style="margin-top:20px">
+              <div class="video-views">320К</div>
+              <div class="video-views-label">просмотров</div>
+              <div class="video-title-overlay" style="margin-top:12px">Стилизация видео<br>под кино</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="video-card">
+        <div class="video-placeholder vp-5">
+          <div class="noise-overlay"></div>
+          <div class="vp-content">
+            <div class="play-icon">▷</div>
+            <div style="margin-top:20px">
+              <div class="video-views">200К</div>
+              <div class="video-views-label">просмотров</div>
+              <div class="video-title-overlay" style="margin-top:12px">Динамичный монтаж<br>шортса</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="reviews-section fade-in" id="reviews">
+  <div class="reviews-header">
+    <h2 class="reviews-title">Что говорят<br>клиенты</h2>
+    <div class="carousel-controls">
+      <button class="carousel-btn" id="rPrev">←</button>
+      <button class="carousel-btn" id="rNext">→</button>
+    </div>
+  </div>
+  <div class="reviews-track-wrap">
+    <div class="reviews-track" id="reviewTrack">
+
+      <div class="review-card">
+        <span class="review-quote">"</span>
+        <p class="review-text">Тимур буквально вытащил мой канал из болота. Я снимал, заливал, ноль реакции. После первого же его монтажа — ролик набрал 100к за сутки. Теперь работаем постоянно.</p>
+        <span class="review-result">100К</span>
+        <span class="review-result-label">за первые 24 часа</span>
+        <div class="review-author">
+          <div class="author-avatar">VN</div>
+          <div>
+            <span class="author-name">Vanuni</span>
+            <span class="author-platform">YouTube / TikTok блогер</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card">
+        <span class="review-quote">"</span>
+        <p class="review-text">Отдал сырой материал — получил продукт, который смотришь и не можешь остановиться. Переходы, ритм, саунддизайн — всё на уровне. Рекомендую без раздумий.</p>
+        <span class="review-result">×3</span>
+        <span class="review-result-label">рост вовлечённости</span>
+        <div class="review-author">
+          <div class="author-avatar">АК</div>
+          <div>
+            <span class="author-name">Александр К.</span>
+            <span class="author-platform">Reels / Instagram блогер</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card">
+        <span class="review-quote">"</span>
+        <p class="review-text">Работал с многими монтажёрами. Тимур — первый, кто реально думает о зрителе, а не просто склеивает куски. Видно, что понимает алгоритмы и удержание.</p>
+        <span class="review-result">500К+</span>
+        <span class="review-result-label">суммарно по проектам</span>
+        <div class="review-author">
+          <div class="author-avatar">МС</div>
+          <div>
+            <span class="author-name">Максим С.</span>
+            <span class="author-platform">YouTube Shorts</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="review-card">
+        <span class="review-quote">"</span>
+        <p class="review-text">Сроки соблюдает, связь держит, правки вносит без лишних разговоров. Но главное — результат. Подписчики выросли за месяц совместной работы заметно.</p>
+        <span class="review-result">+40%</span>
+        <span class="review-result-label">рост подписчиков</span>
+        <div class="review-author">
+          <div class="author-avatar">ДВ</div>
+          <div>
+            <span class="author-name">Дарья В.</span>
+            <span class="author-platform">TikTok / Reels</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section class="process-section fade-in">
+  <div class="section-label">Как работаем</div>
+  <div class="process-grid">
+    <div class="process-step">
+      <span class="step-num">1</span>
+      <span class="step-icon">◎</span>
+      <div class="step-title">Оставляете заявку</div>
+      <div class="step-desc">Заполняете форму ниже или пишете напрямую. Обсуждаем задачу, форматы, пожелания.</div>
+    </div>
+    <div class="process-step">
+      <span class="step-num">2</span>
+      <span class="step-icon">◈</span>
+      <div class="step-title">Обсуждаем детали</div>
+      <div class="step-desc">Сроки и цена — индивидуально под ваш проект. Согласовываем всё до старта.</div>
+    </div>
+    <div class="process-step">
+      <span class="step-num">3</span>
+      <span class="step-icon">✦</span>
+      <div class="step-title">Монтаж и сдача</div>
+      <div class="step-desc">Работаю, держу в курсе. Вносим правки. Получаете готовый контент.</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-section fade-in" id="contact">
+  <div class="contact-left">
+    <div class="section-label">Контакт</div>
+    <h2>
+      Готов<br>
+      к работе.<br>
+      <span>Напишите.</span>
+    </h2>
+    <p>Сроки и стоимость — под каждый проект индивидуально. Просто расскажите о задаче.</p>
+    <div class="contact-detail">
+      <div class="contact-detail-dot"></div>
+      <span>Telegram: <strong>@ymglw</strong></span>
+    </div>
+    <div class="contact-detail">
+      <div class="contact-detail-dot"></div>
+      <span>Портфолио: <strong>t.me/theymglw</strong></span>
+    </div>
+    <div class="contact-detail">
+      <div class="contact-detail-dot"></div>
+      <span>Кейсы: <strong>t.me/ymglwbio</strong></span>
+    </div>
+  </div>
+
+  <div>
+    <div class="contact-form" id="contactForm">
+      <div class="form-group">
+        <label class="form-label">Ваше имя</label>
+        <input class="form-input" type="text" placeholder="Иван Иванов" id="fname">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email или Telegram</label>
+        <input class="form-input" type="text" placeholder="@username или email@mail.ru" id="fcontact">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Формат контента</label>
+        <select class="form-select" id="fformat">
+          <option value="">Выберите формат</option>
+          <option>YouTube Shorts</option>
+          <option>TikTok</option>
+          <option>Instagram Reels</option>
+          <option>Несколько платформ</option>
+          <option>Другое</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Расскажите о задаче</label>
+        <textarea class="form-textarea" placeholder="Что нужно смонтировать, какой стиль, есть ли материал..." id="fmsg"></textarea>
+      </div>
+      <button class="submit-btn" id="submitBtn" onclick="submitForm()">
+        <span>Отправить заявку →</span>
+      </button>
+      <div class="success-msg" id="successMsg">
+        ✓ Заявка отправлена! Тимур свяжется с вами в ближайшее время.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Тимур Юмагулов</div>
+  <div class="footer-text">© 2025 · Монтажёр шортсов и рилс</div>
+  <div class="footer-links">
+    <a href="https://t.me/ymglw" target="_blank">Telegram</a>
+    <a href="https://t.me/theymglw" target="_blank">Портфолио</a>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const follower = document.getElementById('follower');
+  let mx = 0, my = 0, fx = 0, fy = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+
+  function animateFollower() {
+    fx += (mx - fx) * 0.12;
+    fy += (my - fy) *.12;
+    follower.style.left = fx + 'px';
+    follower.style.top = fy + 'px';
+    requestAnimationFrame(animateFollower);
+  }
+  animateFollower();
+
+  document.querySelectorAll('button, a, input, select, textarea').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(2)';
+      follower.style.transform = 'translate(-50%,-50%) scale(1.5)';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+      follower.style.transform = 'translate(-50%,-50%) scale(1)';
+    });
+  });
+
+  // Video carousel
+  const videoTrack = document.getElementById('videoTrack');
+  let vIndex = 0;
+  const vCards = videoTrack.querySelectorAll('.video-card');
+  const vVisible = window.innerWidth < 900 ? 1 : 3;
+  const vMax = vCards.length - vVisible;
+
+  document.getElementById('vNext').addEventListener('click', () => {
+    if (vIndex < vMax) {
+      vIndex++;
+      updateVideoTrack();
+    }
+  });
+  document.getElementById('vPrev').addEventListener('click', () => {
+    if (vIndex > 0) {
+      vIndex--;
+      updateVideoTrack();
+    }
+  });
+
+  function updateVideoTrack() {
+    const cardWidth = vCards[0].offsetWidth + 20;
+    videoTrack.style.transform = `translateX(-${vIndex * cardWidth}px)`;
+  }
+
+  // Reviews carousel
+  const reviewTrack = document.getElementById('reviewTrack');
+  let rIndex = 0;
+  const rCards = reviewTrack.querySelectorAll('.review-card');
+  const rVisible = window.innerWidth < 900 ? 1 : 2;
+  const rMax = rCards.length - rVisible;
+
+  document.getElementById('rNext').addEventListener('click', () => {
+    if (rIndex < rMax) {
+      rIndex++;
+      updateReviewTrack();
+    }
+  });
+  document.getElementById('rPrev').addEventListener('click', () => {
+    if (rIndex > 0) {
+      rIndex--;
+      updateReviewTrack();
+    }
+  });
+
+  function updateReviewTrack() {
+    const cardWidth = rCards[0].offsetWidth + 20;
+    reviewTrack.style.transform = `translateX(-${rIndex * cardWidth}px)`;
+  }
+
+  // Touch swipe for carousels
+  function addSwipe(el, onLeft, onRight) {
+    let startX = 0;
+    el.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
+    el.addEventListener('touchend', e => {
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 40) { dx < 0 ? onLeft() : onRight(); }
+    }, { passive: true });
+  }
+  addSwipe(document.querySelector('.carousel-wrapper'), () => {
+    if (vIndex < vMax) { vIndex++; updateVideoTrack(); }
+  }, () => {
+    if (vIndex > 0) { vIndex--; updateVideoTrack(); }
+  });
+  addSwipe(document.querySelector('.reviews-track-wrap'), () => {
+    if (rIndex < rMax) { rIndex++; updateReviewTrack(); }
+  }, () => {
+    if (rIndex > 0) { rIndex--; updateReviewTrack(); }
+  });
+
+  // Scroll fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // Form submit (mailto)
+  function submitForm() {
+    const name = document.getElementById('fname').value.trim();
+    const contact = document.getElementById('fcontact').value.trim();
+    const format = document.getElementById('fformat').value;
+    const msg = document.getElementById('fmsg').value.trim();
+
+    if (!name || !contact) {
+      alert('Пожалуйста, заполните имя и контакт');
+      return;
+    }
+
+    const subject = encodeURIComponent(`Заявка от ${name} — монтаж`);
+    const body = encodeURIComponent(
+      `Имя: ${name}\nКонтакт: ${contact}\nФормат: ${format || 'не указан'}\n\nЗадача:\n${msg}`
+    );
+
+    window.location.href = `mailto:yumaguloff.timur@gmail.com?subject=${subject}&body=${body}`;
+
+    document.getElementById('successMsg').style.display = 'block';
+  }
+</script>
+</body>
+</html>
